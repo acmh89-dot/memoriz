@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Memoriz</title>
+<meta name="claude:search" content="Memoriz, appli de fiches de révision (flashcards). On crée un classeur à partir d'un PDF ou d'un fichier Word en deux colonnes, ou d'une liste collée, l'appli fait une fiche par ligne, puis on révise toute la liste ou seulement les mots restant à mémoriser avec les boutons coche et croix. L'accueil montre des classeurs colorés avec leur progression. Équivalent simple d'Anki ou Quizlet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181c);--ink:light-dark(#191a1f,#f2f1ec);--soft:light-dark(#5b5d66,#b0b1b8);--line:light-dark(#d9dade,#3b3d45);--paper:light-dark(#fff,#24262c);--desk:light-dark(#ffd84d,#4a3d0c);--ok:light-dark(#0b7a43,#1c9a5b);--no:light-dark(#c62828,#d64545);--act:light-dark(#191a1f,#f2f1ec);--onact:light-dark(#fff,#17181c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;min-height:100%;margin:auto;padding:24px 16px 48px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;font-weight:800;margin:0;overflow-wrap:anywhere}
+p{margin:0}.soft{color:var(--soft)}
+button,.file{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.main,.file{background:var(--act);color:var(--onact);border-color:var(--act)}
+.file{display:inline-flex;align-items:center}
+.file:focus-within,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+.link{border:0;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+input[type=text],textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+textarea{resize:vertical;field-sizing:content}
+label.f{display:block;font-weight:600;margin:20px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.note{background:var(--desk);padding:12px 16px;border-radius:10px;margin:0 0 20px}
+/* binders */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.shelf button{width:100%;aspect-ratio:3/4;padding:0;border:0;border-radius:6px 12px 12px 6px;background:var(--c);display:flex;overflow:hidden;text-align:left;color:#191a1f;box-shadow:0 6px 0 -2px rgb(0 0 0/.18)}
+.shelf .spine{flex:none;width:18%;background:rgb(0 0 0/.22);display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.shelf .spine i{width:46%;aspect-ratio:1;border-radius:50%;background:#e9eaee;border:3px solid #8b8e98}
+.shelf .face{flex:1;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.shelf .tag{background:#fff;border-radius:4px;padding:10px;font-weight:800;font-size:18px;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.shelf .st{background:#fff;border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.3;font-weight:600}
+.bar{display:block;height:7px;border-radius:4px;background:rgb(127 127 127/.3);overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.shelf .new{background:none;border:2.5px dashed var(--line);box-shadow:none;color:var(--ink);border-radius:12px;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.new b{font-size:64px;line-height:1;font-weight:400}
+/* binder page */
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0}
+.go button{padding:20px;text-align:left;font-size:19px}
+.go b{display:block;font-size:44px;line-height:1.1;font-weight:800}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-size:15px}.seg [aria-pressed=true]{background:var(--act);color:var(--onact)}
+.list{list-style:none;padding:0;margin:12px 0}
+.list li{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.list .y{color:var(--ok);font-weight:800}
+/* editor */
+.er{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 44px;gap:8px;margin-bottom:8px;align-items:start}
+.er button{padding:0;font-size:20px}
+.stick{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+/* review */
+.rev{height:100%;display:flex;flex-direction:column;gap:14px;padding-block:16px}
+.rev .top{margin:0}
+.card{flex:1;min-height:220px;width:100%;background:var(--desk);border:0;border-radius:18px;padding:clamp(14px,4vw,36px);display:grid}
+.sheet{background:var(--paper);border-radius:6px;box-shadow:0 3px 0 rgb(0 0 0/.15);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:22px;padding:24px;text-align:center;overflow:auto;font-weight:400}
+.q{font-weight:800;font-size:clamp(24px,5vw,42px);line-height:1.15;overflow-wrap:anywhere}
+.r{font-size:clamp(19px,3.4vw,28px);line-height:1.35;overflow-wrap:anywhere;border-top:2px solid var(--line);padding-top:20px}
+.long .q,.r.lg{font-size:clamp(18px,2.8vw,22px)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.yn button{min-height:72px;border:0;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px}
+.yn svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.after{display:grid;gap:6px;text-align:center}.after .main{min-height:72px;font-size:18px}.after .k{color:var(--ok)}.after .x{color:var(--no)}
+#no{background:var(--no)}#yes{background:var(--ok)}
+.done{text-align:center;display:grid;gap:18px;justify-items:center;padding-top:10vh}
+.done .big{font-size:clamp(72px,20vw,130px);line-height:1;font-weight:800}
+dialog{border:0;border-radius:16px;padding:24px;max-width:min(420px,calc(100vw - 32px));background:var(--paper);color:var(--ink)}dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog .row{margin-top:20px;justify-content:flex-end}
+</style></head>
+<body>
+<main id="app"><p class="soft">Ouverture de vos classeurs…</p></main>
+<dialog id="dlg"><p id="dlgt"></p><div class="row"><button id="dlgn">Annuler</button><button id="dlgy" class="main">Supprimer</button></div></dialog>
+<script src="lib/pdf.min.js"></script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body></html>

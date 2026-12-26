@@ -1,0 +1,6 @@
+*.jks
+*.keystore
+signature-password.txt
+android/*.apk
+*.docx
+*.pdf
